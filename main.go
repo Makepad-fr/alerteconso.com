@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Makepad-fr/rappelconsommation/internal"
+	"github.com/Makepad-fr/rappelconsommation/publicpages"
 )
 
 //go:embed index.html
@@ -18,10 +19,27 @@ var indexHTML []byte
 //go:embed logo.png
 var logoPNG []byte
 
+//go:embed loti-holding-product.png
+var lotiHoldingProductPNG []byte
+
+//go:embed loti-app-icon.png
+var lotiAppIconPNG []byte
+
+//go:embed loti-scanning.png
+var lotiScanningPNG []byte
+
 //go:embed openpanel.js
 var openpanelJS []byte
 
 func main() {
+	pagesPreview := strings.TrimSpace(os.Getenv("ALERTECONSO_PUBLIC_PAGES_PREVIEW")) == "1"
+	pagesEnabled, err := publicpages.Register(http.DefaultServeMux, pagesPreview)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if pagesEnabled {
+		indexHTML = publicpages.AddFooterLinks(indexHTML)
+	}
 	dbURL, err := readSecretBackedEnv("DATABASE_URL")
 	if err != nil {
 		log.Fatal(err)
@@ -79,6 +97,34 @@ func main() {
 		w.Header().Set("Content-Type", "image/png")
 		_, _ = w.Write(logoPNG)
 	})
+	http.HandleFunc("/loti-holding-product.png", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		w.Header().Set("Content-Type", "image/png")
+		if r.Method == http.MethodGet {
+			_, _ = w.Write(lotiHoldingProductPNG)
+		}
+	})
+	servePNG := func(path string, asset []byte) {
+		http.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				w.Header().Set("Allow", "GET, HEAD")
+				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+				return
+			}
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			w.Header().Set("Content-Type", "image/png")
+			if r.Method == http.MethodGet {
+				_, _ = w.Write(asset)
+			}
+		})
+	}
+	servePNG("/loti-app-icon.png", lotiAppIconPNG)
+	servePNG("/loti-scanning.png", lotiScanningPNG)
 	http.HandleFunc("/openpanel.js", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FAFBFC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F141A" media="(prefers-color-scheme: dark)">
+  <title>{{if .Privacy}}Confidentialité{{else}}Assistance{{end}} — AlerteConso</title>
+  <link rel="icon" href="/loti-app-icon.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light;
+      --brand: #223642;
+      --brand-strong: #B31815;
+      --action: #1D303C;
+      --action-text: #FFFFFF;
+      --background: #FAFBFC;
+      --background-secondary: #F0F3F5;
+      --surface: #FFFFFF;
+      --surface-muted: #EFF2F4;
+      --text: #101828;
+      --text-secondary: #667085;
+      --separator: #DFE5E9;
+      --warning: #A86500;
+      --warning-soft: #FFF7E8;
+      --loti-blue: #E6F0FF;
+      --loti-cream: #FFF7EF;
+      --loti-peach: #F3C4B9;
+      --loti-green: #70AE62;
+      --focus: rgba(29, 48, 60, .24);
+      --shadow: 0 18px 45px rgba(34, 54, 66, .08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --brand: #D4E2EA;
+        --brand-strong: #FF938B;
+        --action: #DBE7EE;
+        --action-text: #13232C;
+        --background: #0F141A;
+        --background-secondary: #10161D;
+        --surface: #161B22;
+        --surface-muted: #252D36;
+        --text: #F5F7FA;
+        --text-secondary: #A9B4C1;
+        --separator: #313A45;
+        --warning: #F3C060;
+        --warning-soft: #292318;
+        --loti-blue: #192733;
+        --loti-cream: #28211C;
+        --loti-peach: #8A3A33;
+        --loti-green: #6DB77A;
+        --focus: rgba(219, 231, 238, .25);
+        --shadow: 0 18px 45px rgba(0, 0, 0, .24);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: var(--brand); text-underline-offset: 4px; overflow-wrap: anywhere; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .shell { width: min(900px, calc(100% - 40px)); margin-inline: auto; }
+    .draft { padding: 11px 20px; background: var(--warning); color: #fff; text-align: center; font-size: 13px; font-weight: 750; letter-spacing: .01em; }
+    .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--separator); background: color-mix(in srgb, var(--background) 90%, transparent); backdrop-filter: blur(18px) saturate(150%); }
+    .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); font-size: 18px; font-weight: 750; letter-spacing: -.02em; text-decoration: none; }
+    .brand img { width: 38px; height: 38px; border: 1px solid color-mix(in srgb, var(--brand) 12%, var(--separator)); border-radius: 12px; background: #E6F0FF; box-shadow: 0 5px 14px rgba(34, 54, 66, .12); }
+    .header-nav { display: flex; align-items: center; gap: 8px; }
+    .header-nav a { min-height: 42px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .header-nav a:hover { background: var(--surface-muted); color: var(--text); }
+    .page { padding-block: 34px 68px; }
+    .page-hero { position: relative; min-height: 280px; margin-bottom: 22px; padding: 38px 220px 36px 38px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--brand) 13%, var(--separator)); border-radius: 24px; background: linear-gradient(125deg, var(--loti-blue), color-mix(in srgb, var(--loti-blue) 58%, var(--loti-cream))); box-shadow: var(--shadow); }
+    .page-hero::after { content: ""; position: absolute; right: -70px; bottom: -100px; width: 280px; height: 280px; border-radius: 50%; background: color-mix(in srgb, var(--loti-peach) 35%, transparent); }
+    .hero-copy { position: relative; z-index: 2; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 14px; color: var(--text-secondary); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--loti-green); box-shadow: 0 0 0 5px color-mix(in srgb, var(--loti-green) 14%, transparent); }
+    h1, h2, p { margin-top: 0; }
+    h1 { max-width: 590px; margin-bottom: 14px; font-size: clamp(38px, 7vw, 56px); line-height: 1.04; letter-spacing: -.05em; text-wrap: balance; }
+    .intro { max-width: 610px; margin-bottom: 0; color: var(--text-secondary); font-size: 18px; line-height: 1.55; }
+    .hero-loti { position: absolute; z-index: 1; right: 20px; bottom: -12px; width: 205px; filter: drop-shadow(0 16px 15px rgba(66, 43, 28, .13)); }
+    .updated { margin: 0 0 18px; padding: 0 3px; color: var(--text-secondary); font-size: 12px; }
+    .content-stack { display: grid; gap: 14px; }
+    .content-card { padding: 25px 26px; border: 1px solid var(--separator); border-radius: 17px; background: var(--surface); }
+    .content-card h2 { margin-bottom: 10px; font-size: 20px; line-height: 1.3; letter-spacing: -.02em; }
+    .content-card p:last-child, .content-card ul:last-child { margin-bottom: 0; }
+    .content-card p, .content-card li { color: var(--text-secondary); }
+    .content-card strong { color: var(--text); }
+    .content-card ul { margin-top: 0; padding-left: 22px; }
+    .content-card li { margin-bottom: 9px; }
+    .detail { white-space: pre-line; overflow-wrap: anywhere; }
+    .notice { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; border-color: color-mix(in srgb, var(--warning) 22%, var(--separator)); background: linear-gradient(135deg, var(--warning-soft), color-mix(in srgb, var(--warning-soft) 52%, var(--surface))); }
+    .notice-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--warning) 13%, var(--surface)); color: var(--warning); }
+    .notice-icon svg { width: 21px; height: 21px; }
+    .notice p { margin: 5px 0 0; }
+    details { overflow: hidden; border: 1px solid var(--separator); border-radius: 15px; background: color-mix(in srgb, var(--surface-muted) 60%, var(--surface)); }
+    summary { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; color: var(--text); font-weight: 720; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "›"; width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; background: var(--surface); color: var(--brand); font-size: 22px; line-height: 1; transition: transform .16s ease; }
+    details[open] summary::after { transform: rotate(90deg); }
+    details p { margin: 0; padding: 18px 20px 20px; border-top: 1px solid var(--separator); background: var(--surface); color: var(--text-secondary); }
+    details p + p { padding-top: 0; border-top: 0; }
+    .contact { border-color: #223642; background: #223642; color: #fff; }
+    .contact h2, .contact strong { color: #fff; }
+    .contact p { color: rgba(255, 255, 255, .75); }
+    .contact a { min-height: 46px; display: inline-flex; align-items: center; margin: 2px 0 12px; padding: 0 15px; border-radius: 11px; background: #fff; color: #223642; font-weight: 750; text-decoration: none; }
+    .fine { color: var(--text-secondary); font-size: 13px; }
+    footer { padding-block: 30px 42px; border-top: 1px solid var(--separator); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; color: var(--text-secondary); font-size: 13px; }
+    .footer-inner p { margin: 0; }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-nav a { font-weight: 700; }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 32px, 900px); }
+      .header-inner { min-height: 64px; gap: 10px; }
+      .brand { gap: 9px; font-size: 16px; }
+      .brand img { width: 36px; height: 36px; }
+      .header-nav { gap: 2px; }
+      .header-nav a { padding-inline: 8px; font-size: 12px; }
+      .page { padding-block: 18px 50px; }
+      .page-hero { min-height: 330px; padding: 28px 20px 138px; border-radius: 21px; }
+      .hero-loti { right: 10px; bottom: -8px; width: 146px; }
+      h1 { font-size: clamp(36px, 11vw, 48px); }
+      .intro { font-size: 16px; }
+      .content-card { padding: 21px 20px; }
+      .notice { grid-template-columns: 36px 1fr; gap: 11px; }
+      .notice-icon { width: 36px; height: 36px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .brand-label { display: none; }
+      .header-nav a { padding-inline: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  {{if .Draft}}<div class="draft" role="status">Brouillon local · informations de l’éditeur à confirmer · ne pas publier</div>{{end}}
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="AlerteConso, accueil"><img src="/loti-app-icon.png" alt="" width="1024" height="1024"><span class="brand-label">AlerteConso</span></a>
+      <nav class="header-nav" aria-label="Navigation principale"><a href="{{if .Privacy}}/assistance{{else}}/confidentialite{{end}}">{{if .Privacy}}Assistance{{else}}Confidentialité{{end}}</a><a href="/recalls">Rappels</a></nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="shell page">
+  {{if .Privacy}}
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="hero-copy"><p class="eyebrow">Application et site web</p><h1 id="page-title">Vos données, clairement.</h1><p class="intro">Voici ce qui reste sur votre téléphone et ce qui est transmis lorsque vous utilisez AlerteConso.</p></div>
+      <img class="hero-loti" src="/loti-holding-product.png" alt="" width="1254" height="1254">
+    </section>
+    <p class="updated">Dernière mise à jour : {{confirmed .UpdatedAt}}</p>
+    <div class="content-stack">
+      <section class="content-card"><h2>Qui est responsable ?</h2><p class="detail">{{confirmed .Name}}<br>{{confirmed .PostalAddress}}</p><p>Pour toute question ou demande concernant vos données : {{if .ContactEmail}}<a href="mailto:{{.ContactEmail}}">{{.ContactEmail}}</a>{{else}}{{confirmed .ContactEmail}}{{end}}</p></section>
+      <section class="content-card"><h2>Ce qui reste sur l’appareil</h2><p>L’application fonctionne sans compte. Les favoris, villes et enseignes suivies, préférences d’alertes et recherches récentes sont enregistrés localement. Elle conserve jusqu’à 20 scans récents et 40 traces de vérification, pouvant inclure le code produit, le lot, la date, le résultat et la version de la source.</p><p>Le code-barres et le texte de l’emballage sont lus sur l’appareil. L’application n’envoie pas les images de votre caméra à un serveur. Refuser la caméra n’empêche pas de saisir un code manuellement.</p><p>« Tout effacer » dans Derniers scans supprime les scans et les traces de vérification. Les favoris, recherches et critères suivis se retirent depuis leurs écrans respectifs. Les données locales peuvent être incluses dans les sauvegardes iOS selon vos réglages.</p></section>
+      <section class="content-card"><h2>Les requêtes nécessaires</h2><ul><li>Les vérifications par code et recherches par nom contactent le service de données publiques du ministère de l’Économie.</li><li>Explorer et les alertes locales contactent alerteconso.com avec les critères de recherche, notamment les villes ou enseignes choisies.</li><li>Open Food Facts reçoit le code produit pour rechercher son nom et sa photo. Les trois scans visibles dans l’historique peuvent aussi déclencher cette recherche.</li><li>Une commune saisie est recherchée auprès de geo.api.gouv.fr ; l’app ne demande pas votre position GPS.</li><li>Afficher une photo contacte son hébergeur. Les serveurs reçoivent aussi l’adresse IP et les informations techniques nécessaires à la connexion.</li></ul><p>Aucun outil publicitaire ou de mesure d’audience n’est intégré dans cette version de l’application native. Les services externes ont leurs propres pratiques de traitement.</p></section>
+      <section class="content-card"><h2>Hébergement et destinataires</h2><p class="detail">{{confirmed .HostingAndRecipients}}</p></section>
+      <section class="content-card"><h2>Finalités et bases légales</h2><p>Les traitements servent à rechercher les rappels, afficher les produits, conserver vos choix et traiter vos demandes volontaires d’assistance.</p><p class="detail">{{confirmed .LegalBases}}</p></section>
+      <section class="content-card"><h2>Durées de conservation</h2><p class="detail">{{confirmed .Retention}}</p></section>
+      <section class="content-card"><h2>Services situés hors de l’Union européenne</h2><p class="detail">{{confirmed .InternationalTransfers}}</p></section>
+      <section class="content-card"><h2>Le site web est distinct de l’application</h2><p>Ouvrir alerteconso.com depuis l’app ouvre un site externe. Ses traitements, cookies et outils de mesure d’audience doivent être considérés séparément de la lecture locale par caméra.</p><p class="detail">{{confirmed .WebsiteTracking}}</p><p>Ces pages d’assistance et de confidentialité n’intègrent aucun script d’analyse, formulaire ou police hébergée par un tiers.</p></section>
+      <section class="content-card"><h2>Vos choix et vos droits</h2><p>Vous pouvez retirer l’autorisation de caméra ou de notifications dans les réglages du téléphone et désactiver les alertes dans l’app. Lorsque vous choisissez de partager un rapport d’assistance, celui-ci contient la catégorie du problème, votre message et la version de l’app. Aucune photo ni aucun historique n’est joint automatiquement. Si vous l’envoyez par email, votre messagerie communique également l’adresse email utilisée pour l’envoi.</p><p>Selon le traitement et sa base légale, vous pouvez demander l’accès, la rectification, l’effacement, la limitation, la portabilité de vos données ou vous opposer au traitement. Si un traitement repose sur votre consentement, vous pouvez le retirer. Adressez votre demande au contact indiqué ci-dessus. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/adresser-une-plainte">CNIL</a>.</p></section>
+    </div>
+  {{else}}
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="hero-copy"><p class="eyebrow">Une question en magasin ?</p><h1 id="page-title">Un coup de main, sans détour.</h1><p class="intro">Pour comprendre un résultat, retrouver le scan ou nous signaler un problème.</p></div>
+      <img class="hero-loti" src="/loti-scanning.png" alt="" width="1254" height="1254">
+    </section>
+    <div class="content-stack">
+      <section class="content-card notice"><span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><div><strong>« Aucun rappel trouvé » ne veut pas dire « sans danger ».</strong><p>Le résultat dépend des données disponibles au moment de la recherche. Vérifiez l’emballage, le lot et la fiche officielle lorsque l’app le demande.</p></div></section>
+      <details open><summary>La photo n’est pas mon produit</summary><p>Touchez « Ce n’est pas mon produit · rescanner » et vérifiez le code-barres de l’emballage. Une photo de catalogue est indicative ; elle ne confirme jamais un lot.</p></details>
+      <details><summary>Mon code ne se lit pas</summary><p>Utilisez « Saisir un code ». Donnez un peu de recul à la caméra et évitez les reflets. Un QR code publicitaire ne contient pas forcément un identifiant produit exploitable.</p></details>
+      <details><summary>L’app demande de vérifier le lot</summary><p>Comparez le numéro de lot et la date de l’emballage avec la fiche officielle. La lecture d’une étiquette reste à confirmer. Si des informations manquent, le résultat doit rester à vérifier.</p></details>
+      <details><summary>La vérification est impossible</summary><p>Réessayez avec une connexion disponible. Vous pouvez aussi rechercher par nom et consulter la fiche officielle. Une erreur ou une absence de réseau ne signifie pas l’absence d’un rappel.</p></details>
+      <details><summary>Je ne reçois pas les alertes</summary><p>Dans Explorer, ouvrez le bouton de notifications puis « Envoyer une notification de test ». Revenez à l’écran d’accueil du téléphone : un message explicitement marqué comme test est prévu après 10 secondes. Vérifiez les autorisations, le mode Concentration et le résumé programmé s’il n’apparaît pas.</p><p>Pour le suivi des rappels, vérifiez aussi les villes et enseignes suivies et le statut des alertes. Le test contrôle l’affichage d’un message, pas l’actualisation en arrière-plan. iOS choisit quand actualiser les données ; les notifications locales ne garantissent pas un suivi continu ou immédiat.</p></details>
+      <section class="content-card contact"><h2>Signaler un problème</h2><p>Dans l’app : Aide et confidentialité → Signaler un problème. Le rapport partagé contient la catégorie choisie, votre message et la version de l’app. Aucune photo ni aucun historique n’est joint automatiquement. Un envoi par email communique aussi l’adresse de l’expéditeur.</p>{{if .ContactEmail}}<a href="mailto:{{.ContactEmail}}">{{.ContactEmail}}</a>{{else}}<p class="fine">{{confirmed .ContactEmail}}</p>{{end}}<p class="fine">{{.Name}} · {{.PostalAddress}}</p><p class="fine">Pour une consigne liée à un rappel précis, utilisez le contact indiqué dans sa fiche officielle.</p></section>
+    </div>
+  {{end}}
+  </main>
+
+  <footer><div class="shell footer-inner"><nav class="footer-nav" aria-label="Informations"><a href="/assistance">Assistance</a><a href="/confidentialite">Confidentialité</a><a href="/">Retour au site</a></nav><p>AlerteConso · service indépendant, non affilié à la DGCCRF.</p></div></footer>
+</body>
+</html>

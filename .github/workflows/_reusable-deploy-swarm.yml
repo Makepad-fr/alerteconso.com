@@ -79,6 +79,7 @@ jobs:
         shell: bash
         env:
           DEPLOY_APP_NETWORK: ${{ secrets.DEPLOY_APP_NETWORK }}
+          LOTI_TELEMETRY_SECRET: ${{ vars.LOTI_TELEMETRY_SECRET || 'loti_telemetry_relay_20261210' }}
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
@@ -98,11 +99,13 @@ jobs:
 
           mkdir -p "${env_dir}"
           cp deploy/compose.yml "${stack_root}/deploy/compose.yml"
+          cp deploy/telemetry.yml "${stack_root}/deploy/telemetry.yml"
           cp "deploy/envs/${{ inputs.environment }}/compose.yml" "${env_dir}/compose.yml"
           cp "deploy/envs/${{ inputs.environment }}/.env.app" "${env_dir}/.env.app"
           {
             echo "ALERTECONSO_IMAGE=${IMAGE_NAME}:${IMAGE_TAG}"
             echo "DEPLOY_APP_NETWORK=${DEPLOY_APP_NETWORK}"
+            echo "LOTI_TELEMETRY_SECRET=${LOTI_TELEMETRY_SECRET}"
             echo "ALERTECONSO_DATABASE_URL_SECRET=${database_secret_name}"
           } > "${env_dir}/.env.deploy"
 
@@ -245,6 +248,7 @@ jobs:
 
           ssh "${ssh_opts[@]}" "${remote_target}" mkdir -p "${REMOTE_DIR}/deploy/envs/${{ inputs.environment }}"
           scp "${scp_opts[@]}" "${STACK_ROOT}/deploy/compose.yml" "${remote_target}:${REMOTE_DIR}/deploy/compose.yml"
+          scp "${scp_opts[@]}" "${STACK_ROOT}/deploy/telemetry.yml" "${remote_target}:${REMOTE_DIR}/deploy/telemetry.yml"
           scp "${scp_opts[@]}" "${STACK_ROOT}/deploy/envs/${{ inputs.environment }}/compose.yml" "${remote_target}:${REMOTE_DIR}/deploy/envs/${{ inputs.environment }}/compose.yml"
           scp "${scp_opts[@]}" "${STACK_ROOT}/deploy/envs/${{ inputs.environment }}/.env.app" "${remote_target}:${REMOTE_DIR}/deploy/envs/${{ inputs.environment }}/.env.app"
           scp "${scp_opts[@]}" "${STACK_ROOT}/deploy/envs/${{ inputs.environment }}/.env.deploy" "${remote_target}:${REMOTE_DIR}/deploy/envs/${{ inputs.environment }}/.env.deploy"
@@ -282,6 +286,7 @@ jobs:
             --env-file "${env_deploy}" \
             -f "${remote_dir}/deploy/compose.yml" \
             -f "${env_dir}/compose.yml" \
+            -f "${remote_dir}/deploy/telemetry.yml" \
             config | sed '/^name: /d' > "${remote_dir}/stack.yml"
 
           docker stack deploy --with-registry-auth --compose-file "${remote_dir}/stack.yml" "${stack_name}"
@@ -296,13 +301,14 @@ jobs:
               update_state=$(docker service inspect "${service}" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
               update_message=$(docker service inspect "${service}" --format '{{if .UpdateStatus}}{{.UpdateStatus.Message}}{{end}}')
 
-              if [[ "${update_state}" == rollback_* ]]; then
-                echo "Service ${service} rolled back: ${update_message}" >&2
+              if [[ "${update_state}" == rollback_* || "${update_state}" == "paused" ]]; then
+                echo "Service ${service} failed to update: ${update_message}" >&2
                 docker service ps "${service}" --no-trunc >&2 || true
                 exit 1
               fi
 
-              if [[ -n "${desired}" && "${desired}" != "0" && "${running}" == "${desired}" ]]; then
+              if [[ -n "${desired}" && "${desired}" != "0" && "${running}" == "${desired}" \
+                && ( -z "${update_state}" || "${update_state}" == "completed" ) ]]; then
                 break
               fi
 

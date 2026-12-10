@@ -11,6 +11,7 @@ import (
 
 	"github.com/Makepad-fr/rappelconsommation/internal"
 	"github.com/Makepad-fr/rappelconsommation/publicpages"
+	"github.com/Makepad-fr/rappelconsommation/pwa"
 )
 
 //go:embed index.html
@@ -62,6 +63,7 @@ func main() {
 		port = "8080"
 	}
 
+	pwa.Register(http.DefaultServeMux)
 	http.HandleFunc("/recalls/categories", internal.CategoriesHandler)
 	http.HandleFunc("/recalls/risks", internal.RisksHandler)
 	http.HandleFunc("/recalls/zones", internal.ZonesHandler)

@@ -94,8 +94,8 @@ func register(mux *http.ServeMux, publisher Publisher, preview bool) (bool, erro
 			var rendered bytes.Buffer
 			data := struct {
 				Publisher
-				Privacy, Draft bool
-			}{publisher, path == "/confidentialite", preview}
+				Privacy, Draft, PWA bool
+			}{publisher, path == "/confidentialite", preview, r.Host == "alerteconso.com"}
 			if err := tmpl.Execute(&rendered, data); err != nil {
 				http.Error(w, "page unavailable", http.StatusInternalServerError)
 				return
@@ -103,7 +103,11 @@ func register(mux *http.ServeMux, publisher Publisher, preview bool) (bool, erro
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Referrer-Policy", "no-referrer")
-			w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+			policy := "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			if data.PWA {
+				policy += "; script-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self'"
+			}
+			w.Header().Set("Content-Security-Policy", policy)
 			if preview {
 				w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 				w.Header().Set("Cache-Control", "no-store")

@@ -19,3 +19,22 @@ See [docs/api.md](docs/api.md) for the REST API contract, HATEOAS links, query p
 Existing databases created before this API contract should apply SQL migrations from [migrations/](migrations/) before deploying the application.
 
 *Not affiliated with DGCCRF.*
+
+## Progressive web app
+
+The home, recall, and public support pages expose `/manifest.webmanifest`. On HTTPS
+(or localhost), `/sw.js` provides an offline notice; recall data and API responses
+are never cached. Installed apps open `/recalls` in standalone mode.
+
+Mobile browser visits show a dismissible French installation banner on every page
+load, reload, or back/forward restoration. Dismissal is not saved. Standalone app
+launches and desktop visits do not show it. Browsers exposing `beforeinstallprompt`
+can open their native install dialog after the user taps **Installer**. Other
+browsers show menu instructions, including Share → Add to Home Screen on iOS.
+Browsers control native prompt eligibility and frequency; the website cannot force
+that dialog on every visit or reliably detect an installation from another browser.
+
+Validate with `go test ./...`, `go vet ./...`, and `go build ./main.go`. Database
+integration tests require `TEST_DATABASE_URL`. For browser acceptance, check mobile
+Android and iPhone instructions, dismissal followed by reload, desktop and standalone
+suppression, and an offline navigation after the service worker becomes active.

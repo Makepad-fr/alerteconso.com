@@ -296,13 +296,14 @@ jobs:
               update_state=$(docker service inspect "${service}" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
               update_message=$(docker service inspect "${service}" --format '{{if .UpdateStatus}}{{.UpdateStatus.Message}}{{end}}')
 
-              if [[ "${update_state}" == rollback_* ]]; then
-                echo "Service ${service} rolled back: ${update_message}" >&2
+              if [[ "${update_state}" == rollback_* || "${update_state}" == "paused" ]]; then
+                echo "Service ${service} failed to update: ${update_message}" >&2
                 docker service ps "${service}" --no-trunc >&2 || true
                 exit 1
               fi
 
-              if [[ -n "${desired}" && "${desired}" != "0" && "${running}" == "${desired}" ]]; then
+              if [[ -n "${desired}" && "${desired}" != "0" && "${running}" == "${desired}" \
+                && ( -z "${update_state}" || "${update_state}" == "completed" ) ]]; then
                 break
               fi
 

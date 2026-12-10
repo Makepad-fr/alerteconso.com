@@ -2,6 +2,7 @@ package main
 
 import (
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/Makepad-fr/rappelconsommation/internal"
 	"github.com/Makepad-fr/rappelconsommation/publicpages"
+	"github.com/Makepad-fr/rappelconsommation/telemetry"
 )
 
 //go:embed index.html
@@ -32,6 +34,22 @@ var lotiScanningPNG []byte
 var openpanelJS []byte
 
 func main() {
+	if path := strings.TrimSpace(os.Getenv("LOTI_TELEMETRY_CONFIG_FILE")); path != "" {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatal("cannot read Loti telemetry configuration")
+		}
+		var config telemetry.Config
+		if json.Unmarshal(raw, &config) != nil {
+			log.Fatal("invalid Loti telemetry configuration")
+		}
+		handler, err := telemetry.New(config, nil, "")
+		if err != nil {
+			log.Fatal(err)
+		}
+		http.Handle("/api/ios/telemetry", handler)
+	}
+
 	pagesPreview := strings.TrimSpace(os.Getenv("ALERTECONSO_PUBLIC_PAGES_PREVIEW")) == "1"
 	pagesEnabled, err := publicpages.Register(http.DefaultServeMux, pagesPreview)
 	if err != nil {

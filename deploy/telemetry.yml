@@ -1,0 +1,12 @@
+# Optional overlay for the Loti iOS analytics relay; no website analytics changes.
+services:
+  app:
+    environment:
+      LOTI_TELEMETRY_CONFIG_FILE: /run/secrets/loti_telemetry
+    secrets:
+      - source: loti_telemetry
+        target: loti_telemetry
+secrets:
+  loti_telemetry:
+    external: true
+    name: ${LOTI_TELEMETRY_SECRET:?LOTI_TELEMETRY_SECRET is required}

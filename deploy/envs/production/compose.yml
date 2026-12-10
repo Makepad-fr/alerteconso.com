@@ -4,7 +4,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.labels.infra.makepad.apps == true
+          - node.hostname == app-server-1
       restart_policy:
         condition: on-failure
         delay: 5s

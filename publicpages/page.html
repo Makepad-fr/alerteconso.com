@@ -137,11 +137,13 @@
       *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
+  {{if .PWA}}
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="AlerteConso">
   <script src="/pwa/register.js" defer></script>
+  {{end}}
 </head>
 <body>
   {{if .Draft}}<div class="draft" role="status">Brouillon local · informations de l’éditeur à confirmer · ne pas publier</div>{{end}}

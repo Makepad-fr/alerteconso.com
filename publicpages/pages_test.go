@@ -126,3 +126,24 @@ func TestSupportExplainsNotificationDiagnosticLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestPWAIsEnabledOnlyOnCanonicalHost(t *testing.T) {
+	mux := http.NewServeMux()
+	if _, err := Register(mux, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, host := range []string{"alerteconso.com", "loti.makepad.fr"} {
+		request := httptest.NewRequest("GET", "https://"+host+"/assistance", nil)
+		response := httptest.NewRecorder()
+		mux.ServeHTTP(response, request)
+		enabled := host == "alerteconso.com"
+		if strings.Contains(response.Body.String(), "/pwa/register.js") != enabled {
+			t.Fatalf("PWA markup on %s", host)
+		}
+		for _, directive := range []string{"script-src 'self'", "worker-src 'self'", "manifest-src 'self'", "connect-src 'self'"} {
+			if strings.Contains(response.Header().Get("Content-Security-Policy"), directive) != enabled {
+				t.Fatalf("%s on %s", directive, host)
+			}
+		}
+	}
+}

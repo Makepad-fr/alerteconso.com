@@ -78,6 +78,10 @@ if ('serviceWorker' in navigator) {
     if (event.persisted && !installed && !standalone.matches && !navigator.standalone) {
       dismissed = false;
       panel.hidden = false;
+      if (deferredPrompt) {
+        help.textContent = 'Retrouvez les rappels produits directement depuis votre écran d’accueil.';
+        install.hidden = false;
+      }
     }
   });
 })();
